@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Terminology Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --teal: #0e7490;
+  --teal-light: #22d3ee;
+  --gold: #f59e0b;
+  --red: #ef4444;
+  --green: #10b981;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+.bg-orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18; animation: drift 12s ease-in-out infinite alternate; }
+.orb1 { width: 500px; height: 500px; background: #0e7490; top: -100px; right: -100px; }
+.orb2 { width: 400px; height: 400px; background: #92400e; top: 40%; left: -80px; animation-delay: 3s; }
+.orb3 { width: 300px; height: 300px; background: #1d4ed8; bottom: 10%; right: 20%; animation-delay: 6s; }
+@keyframes drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,40px) scale(1.08)} }
+
+.sticky {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  background: rgba(10,22,40,0.92); backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(14,116,144,0.3); padding: 10px 20px;
+}
+.sticky-inner { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pill { padding: 5px 14px; border-radius: 20px; font-size: .8em; font-weight: 600; white-space: nowrap; }
+.pill-q { background: rgba(255,255,255,.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,.2); }
+.pill-c { background: rgba(16,185,129,.2); color: #6ee7b7; border: 1px solid #10b981; }
+.pill-w { background: rgba(239,68,68,.2); color: #fca5a5; border: 1px solid #ef4444; }
+.pill-p { background: rgba(245,158,11,.2); color: #fcd34d; border: 1px solid #f59e0b; }
+.prog-wrap { flex:1; background: rgba(255,255,255,.1); border-radius: 8px; height: 6px; min-width: 60px; overflow: hidden; }
+.prog-fill { background: linear-gradient(90deg, var(--teal), var(--gold)); height: 100%; border-radius: 8px; transition: width .5s; }
+
+#startScreen { position: relative; z-index: 1; max-width: 680px; margin: 60px auto 0; padding: 20px; }
+.start-card {
+  background: rgba(255,255,255,0.05); backdrop-filter: blur(20px);
+  border: 1px solid rgba(14,116,144,0.4); border-radius: 24px; padding: 44px 40px;
+  box-shadow: 0 40px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+.book-icon {
+  font-size: 3.5em; display: block; text-align: center; margin-bottom: 14px;
+  animation: pulse-icon 3s ease-in-out infinite;
+}
+@keyframes pulse-icon {
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(245,158,11,.4))}
+  50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(245,158,11,.8))}
+}
+.start-card h1 {
+  font-family: 'Playfair Display', serif; font-size: 2.2em; font-weight: 900;
+  color: #fff; text-align: center; margin-bottom: 6px;
+}
+.subtitle { text-align: center; color: var(--teal-light); font-size: .95em; margin-bottom: 10px; opacity: .85; }
+.credits { text-align: center; color: #94a3b8; font-size: .82em; margin-bottom: 28px; line-height: 1.7; }
+.credits strong { color: #e2e8f0; }
+.credits-names { color: var(--gold); font-size: 1em; letter-spacing: .02em; }
+.section-label { color: #94a3b8; font-size: .8em; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; margin-bottom: 10px; }
+.filter-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.filter-btn {
+  padding: 7px 16px; border-radius: 20px; cursor: pointer; font-size: .85em; font-weight: 500;
+  transition: all .2s; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); color: #94a3b8;
+}
+.filter-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,.08); }
+.filter-btn.active {
+  background: linear-gradient(135deg,rgba(245,158,11,.3),rgba(245,158,11,.1));
+  border-color: var(--gold); color: var(--gold); box-shadow: 0 0 14px rgba(245,158,11,.2);
+}
+.start-info { color: #64748b; font-size: .9em; text-align: center; margin-bottom: 22px; }
+.start-info span { color: var(--gold); font-weight: 700; }
+.btn-start {
+  width: 100%; padding: 16px; border: none; border-radius: 14px;
+  background: linear-gradient(135deg, var(--teal), #0891b2);
+  color: #fff; font-size: 1.1em; font-weight: 700; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: all .25s; box-shadow: 0 8px 30px rgba(14,116,144,.5);
+}
+.btn-start:hover { transform: translateY(-3px); box-shadow: 0 14px 40px rgba(14,116,144,.6); }
+
+#quizWrapper { display: none; padding-top: 75px; position: relative; z-index: 1; }
+
+.q-card {
+  max-width: 820px; margin: 18px auto; padding: 28px 32px;
+  background: rgba(255,255,255,0.97); border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.3);
+  border-right: 5px solid rgba(14,116,144,0.3);
+  transition: border-color .35s; animation: slideIn .35s ease both;
+}
+@keyframes slideIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.q-card.answered-correct { border-right-color: var(--green); }
+.q-card.answered-wrong   { border-right-color: var(--red); }
+
+.q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+.q-num {
+  background: linear-gradient(135deg, var(--teal), #0891b2);
+  color: #fff; min-width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .85em; flex-shrink: 0;
+}
+.cat-tag {
+  background: linear-gradient(135deg,#92400e,#b45309);
+  color: #fff; padding: 3px 12px; border-radius: 20px; font-size: .72em; font-weight: 600;
+}
+
+.q-text { font-size: 1.06em; font-weight: 600; color: #0f172a; line-height: 1.6; margin-bottom: 18px; }
+
+.opts { display: flex; flex-direction: column; gap: 9px; }
+.opt {
+  padding: 12px 18px; border: 2px solid #e2e8f0; border-radius: 12px;
+  cursor: pointer; font-size: .96em; text-align: right;
+  background: #fff; color: #334155; transition: all .18s;
+  font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 10px;
+  flex-direction: row-reverse;
+}
+.opt::after {
+  content: attr(data-letter);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: #f1f5f9; border: 2px solid #cbd5e1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .8em; font-weight: 700; color: #64748b; flex-shrink: 0; transition: all .18s;
+  margin-right: auto;
+}
+.opt:hover:not(:disabled) { border-color: var(--gold); background: #fffbeb; transform: translateX(-5px); }
+.opt:hover:not(:disabled)::after { background: var(--gold); border-color: var(--gold); color: #fff; }
+.opt.correct { border-color: var(--green); background: #f0fdf4; color: #065f46; font-weight: 600; }
+.opt.correct::after { background: var(--green); border-color: var(--green); color: #fff; }
+.opt.wrong   { border-color: var(--red); background: #fef2f2; color: #7f1d1d; }
+.opt.wrong::after { background: var(--red); border-color: var(--red); color: #fff; }
+.opt:disabled { cursor: default; }
+
+.q-feedback {
+  margin-top: 14px; padding: 12px 16px; border-radius: 12px;
+  font-size: .88em; line-height: 1.7; display: none; text-align: right;
+}
+.q-feedback.correct { background: #f0fdf4; border-right: 4px solid var(--green); color: #065f46; }
+.q-feedback.wrong   { background: #fef2f2; border-right: 4px solid var(--red); color: #7f1d1d; }
+.q-feedback .arabic { color: #1e40af; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #cbd5e1; font-size: .95em; }
+
+.submit-wrap { max-width: 820px; margin: 24px auto; text-align: center; padding: 0 20px; }
+.btn-submit {
+  padding: 16px 70px; border: none; border-radius: 14px;
+  background: linear-gradient(135deg,var(--teal),#0891b2);
+  color: #fff; font-size: 1.1em; font-weight: 700; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; transition: all .2s; box-shadow: 0 8px 30px rgba(14,116,144,.5);
+}
+.btn-submit:hover { transform: translateY(-3px); }
+.btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+#resultsBox {
+  max-width: 820px; margin: 24px auto; padding: 40px;
+  background: rgba(255,255,255,.97); border-radius: 24px;
+  text-align: center; display: none;
+  box-shadow: 0 30px 80px rgba(0,0,0,.4); animation: slideIn .4s ease;
+}
+#resultsBox h2 { font-family: 'Playfair Display', serif; color: var(--navy); font-size: 2em; margin-bottom: 8px; }
+.score-ring { width: 160px; height: 160px; margin: 20px auto; position: relative; }
+.score-ring svg { transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #e2e8f0; stroke-width: 12; }
+.ring-fg { fill: none; stroke: url(#ringGrad); stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1); }
+.score-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.score-center .big   { font-size: 2.4em; font-weight: 900; color: var(--navy); font-family: 'Playfair Display', serif; }
+.score-center .small { font-size: .8em; color: #64748b; }
+.result-msg { font-size: 1.05em; color: #475569; margin: 10px 0 24px; }
+.stats-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
+.stat-card  { border-radius: 16px; padding: 16px 10px; }
+.stat-card.c { background: #f0fdf4; border: 2px solid #10b981; }
+.stat-card.w { background: #fef2f2; border: 2px solid #ef4444; }
+.stat-card.p { background: #fffbeb; border: 2px solid #f59e0b; }
+.stat-card .num { font-size: 2em; font-weight: 900; font-family: 'Playfair Display', serif; }
+.stat-card.c .num { color: #10b981; }
+.stat-card.w .num { color: #ef4444; }
+.stat-card.p .num { color: #f59e0b; }
+.stat-card .lbl { font-size: .8em; color: #64748b; margin-top: 4px; }
+.btn-re, .btn-home {
+  width: 100%; padding: 14px; border: none; border-radius: 14px;
+  font-size: 1.05em; font-weight: 700; font-family: 'DM Sans', sans-serif;
+  cursor: pointer; margin-bottom: 10px; transition: all .2s;
+}
+.btn-re   { background: linear-gradient(135deg,var(--teal),#0891b2); color: #fff; }
+.btn-home { background: #f1f5f9; color: #475569; }
+.btn-re:hover   { transform: translateY(-2px); }
+.btn-home:hover { background: #e2e8f0; }
+.review-section { text-align: right; margin-top: 24px; }
+.review-section h3 { color: var(--navy); font-size: 1.1em; margin-bottom: 14px; font-family: 'Playfair Display', serif; }
+.rev-item { padding: 14px 16px; border-radius: 12px; margin-bottom: 10px; font-size: .88em; line-height: 1.6; text-align: right; }
+.rev-item.wrong { background: #fef2f2; border-right: 4px solid var(--red); }
+.rev-item .rt   { font-weight: 700; margin-bottom: 5px; color: #1e293b; }
+.rev-item .exp  { color: #64748b; font-size: .9em; margin-top: 5px; }
+
+@media(max-width:600px){
+  .start-card{padding:28px 22px}
+  .start-card h1{font-size:1.7em}
+  .q-card{padding:20px 18px;margin:14px 12px}
+  #resultsBox{padding:28px 20px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-card">
+    <span class="book-icon">📚</span>
+    <h1>Medical Terminology Quiz</h1>
+    <p class="subtitle">مصطلحات طبية · الترم الثاني · 90 سؤال</p>
+    <p class="credits">Questions Bank — 2nd Term<br>
+      <span class="credits-names">𝑩𝒀 𝑴𝑶𝑺𝑻𝑨𝑭𝑨 𝑺𝑨𝑳𝑳𝑨𝑴</span></p>
+    <p class="section-label">اختر الوحدة</p>
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="selectCat('all',this)">📚 الكل (90)</button>
+      <button class="filter-btn" onclick="selectCat('digestive',this)">🫁 الهضمي</button>
+      <button class="filter-btn" onclick="selectCat('cardio',this)">❤️ القلب</button>
+      <button class="filter-btn" onclick="selectCat('respiratory',this)">🌬️ التنفسي</button>
+      <button class="filter-btn" onclick="selectCat('surgery',this)">🔪 جراحة</button>
+      <button class="filter-btn" onclick="selectCat('movement',this)">🦴 الحركة</button>
+      <button class="filter-btn" onclick="selectCat('endocrine',this)">🧬 الغدد</button>
+      <button class="filter-btn" onclick="selectCat('skin',this)">🧴 الجلد</button>
+      <button class="filter-btn" onclick="selectCat('prefixes',this)">🔤 البوادئ</button>
+    </div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">90</span> سؤال</p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" disabled>عرض النتيجة 🎯</button>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#0e7490"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="80" cy="80" r="64"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
+      </svg>
+      <div class="score-center">
+        <span class="big" id="rScore">0</span>
+        <span class="small">من <span id="rTotal">0</span></span>
+      </div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+    </div>
+    <button class="btn-re"   onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const LETTERS = ['A','B','C','D'];
+
+const CAT_LABELS = {
+  digestive:   '🫁 الهضمي',
+  cardio:      '❤️ القلب',
+  respiratory: '🌬️ التنفسي',
+  surgery:     '🔪 جراحة',
+  movement:    '🦴 الحركة',
+  endocrine:   '🧬 الغدد',
+  skin:        '🧴 الجلد',
+  prefixes:    '🔤 البوادئ',
+};
+
+const ALL = [
+  // ── DIGESTIVE ──
+  {n:1,  cat:'digestive',   q:"Which term refers to the medical study of the digestive system?", opts:["Gastroenterology","Proctology","Endocrinology","Nephrology"], c:0, exp:'Gastroenterology = دراسة الجهاز الهضمي.\n• gastro = معدة | entero = أمعاء | -logy = دراسة\nالكلمات الأخرى: Proctology (مستقيم وشرج) | Endocrinology (غدد صماء) | Nephrology (كلى)'},
+  {n:2,  cat:'digestive',   q:'The term "stomat/o" refers to which part of the digestive system?', opts:["Esophagus","Stomach","Mouth","Intestine"], c:2, exp:'stomat/o = الفم.\nمثال: Stomatitis = التهاب الفم.\nلا تخلط بينه وبين gastr/o (المعدة).'},
+  {n:3,  cat:'digestive',   q:"What is the term for inflammation of the stomach?", opts:["Gastritis","Enteritis","Hepatitis","Cholecystitis"], c:0, exp:'Gastritis = التهاب المعدة.\n• gastr/o = معدة | -itis = التهاب\nEnteritis = التهاب الأمعاء | Hepatitis = التهاب الكبد | Cholecystitis = التهاب المرارة.'},
+  {n:4,  cat:'digestive',   q:'The term "hepat/o" refers to which organ?', opts:["Pancreas","Liver","Kidney","Gallbladder"], c:1, exp:'hepat/o = الكبد.\nمثال: Hepatitis = التهاب الكبد | Hepatomegaly = تضخم الكبد.\npancre/o = بنكرياس | nephr/o = كلية | cholecyst/o = مرارة.'},
+  {n:5,  cat:'digestive',   q:'The suffix "-phagia" means:', opts:["Swallowing","Digestion","Secretion","Defecation"], c:0, exp:'-phagia = البلع.\nمثال: Dysphagia = صعوبة البلع | Aphagia = عدم القدرة على البلع.\n-pepsia = الهضم.'},
+  {n:6,  cat:'digestive',   q:'What does "cholelithiasis" refer to?', opts:["Inflammation of the pancreas","Formation of gallstones","Presence of ulcers","Enlargement of the liver"], c:1, exp:'Cholelithiasis = حصوات المرارة.\n• chole = صفراء/مرارة | lith = حجارة | -iasis = حالة مرضية\nCholecystitis = التهاب المرارة | Pancreatitis = التهاب البنكرياس.'},
+  {n:7,  cat:'digestive',   q:"The medical term for difficulty swallowing is:", opts:["Dysphagia","Dyspepsia","Dysphonia","Dysuria"], c:0, exp:'Dysphagia = صعوبة البلع.\n• dys = صعوبة | -phagia = البلع\nDyspepsia = سوء الهضم | Dysphonia = صعوبة الكلام | Dysuria = ألم التبول.'},
+  {n:8,  cat:'digestive',   q:"What is the term for the surgical removal of the gallbladder?", opts:["Cholecystectomy","Cholecystitis","Hepatectomy","Colectomy"], c:0, exp:'Cholecystectomy = استئصال المرارة.\n• cholecyst/o = مرارة | -ectomy = استئصال جراحي\nHepatectomy = استئصال الكبد | Colectomy = استئصال القولون.'},
+  {n:9,  cat:'digestive',   q:'The combining form "proct/o" refers to:', opts:["Stomach","Rectum and anus","Liver","Pancreas"], c:1, exp:'proct/o = المستقيم والشرج.\nمثال: Proctology = دراسة أمراض المستقيم | Proctitis = التهاب المستقيم.'},
+  {n:10, cat:'digestive',   q:"The condition characterized by inflammation of the small intestine is:", opts:["Enteritis","Gastritis","Proctitis","Hepatitis"], c:0, exp:'Enteritis = التهاب الأمعاء الدقيقة.\n• enter/o = أمعاء | -itis = التهاب\nGastritis = التهاب المعدة | Proctitis = التهاب المستقيم.'},
+  {n:11, cat:'digestive',   q:'The term "steatorrhea" refers to:', opts:["Blood in the stool","Excessive fat in the stool","Frequent urination","Inflammation of the rectum"], c:1, exp:'Steatorrhea = إفراز دهون زائدة في البراز.\n• steato = دهون | -rrhea = تدفق/إفراز\nHematochezia = دم في البراز.'},
+  {n:12, cat:'digestive',   q:'The suffix "-emesis" means:', opts:["Vomiting","Swelling","Inflammation","Digestion"], c:0, exp:'-emesis = القيء.\nمثال: Hematemesis = قيء الدم | Hyperemesis = قيء شديد.'},
+  {n:13, cat:'digestive',   q:'What does "melena" refer to?', opts:["Yellowing of the skin","Black, tarry stools","Swollen abdomen","Loss of appetite"], c:1, exp:'Melena = براز أسود قطراني بسبب نزيف في الجهاز الهضمي العلوي.\nيختلف عن Hematochezia (دم أحمر في البراز من الجزء السفلي).'},
+  {n:14, cat:'digestive',   q:"The esophagus connects the:", opts:["Mouth to stomach","Stomach to small intestine","Liver to pancreas","Large intestine to rectum"], c:0, exp:'المريء (Esophagus) = يصل الفم بالمعدة.\nالمعدة تتصل بالأمعاء الدقيقة عبر البواب (Pylorus).'},
+  {n:15, cat:'digestive',   q:"Which term refers to the presence of gallstones?", opts:["Cholecystitis","Cholelithiasis","Cholecystectomy","Cholelithotomy"], c:1, exp:'Cholelithiasis = وجود حصوات في المرارة.\nCholecystitis = التهاب المرارة | Cholecystectomy = استئصال المرارة.'},
+  {n:16, cat:'digestive',   q:'What does "hematemesis" mean?', opts:["Blood in the stool","Vomiting blood","Blood in the urine","Pain in the stomach"], c:1, exp:'Hematemesis = تقيؤ الدم.\n• hemat/o = دم | -emesis = قيء\nHematuria = دم في البول | Melena = دم في البراز.'},
+  // ── CARDIO ──
+  {n:17, cat:'cardio',      q:"The right atrium receives deoxygenated blood from:", opts:["Pulmonary vein","Aorta","Superior and inferior vena cava","Coronary arteries"], c:2, exp:'الأذين الأيمن يستقبل الدم غير المؤكسج من الوريد الأجوف العلوي والسفلي (Vena Cava).\nالوريد الرئوي يحمل الدم المؤكسج إلى الأذين الأيسر.'},
+  {n:18, cat:'cardio',      q:"Which valve is located between the right atrium and right ventricle?", opts:["Aortic valve","Pulmonary valve","Mitral valve","Tricuspid valve"], c:3, exp:'Tricuspid valve = الصمام ثلاثي الشرفات بين الأذين والبطين الأيمنين.\nMitral valve = بين الأذين والبطين الأيسرين.\nAortic valve = بين البطين الأيسر والأورطا.'},
+  {n:19, cat:'cardio',      q:"What does the term ischemia mean?", opts:["Infection in the heart muscle","Lack of blood supply to tissues","Increased blood flow","Abnormal heart rhythm"], c:1, exp:'Ischemia = نقص إمداد الدم للأنسجة.\nيؤدي نقص الأكسجين إلى تلف الخلايا.\nArrhythmia = اضطراب نظم القلب.'},
+  // ── RESPIRATORY ──
+  {n:20, cat:'respiratory', q:"Which term describes the absence of breathing?", opts:["Dyspnea","Tachypnea","Apnea","Bradypnea"], c:2, exp:'Apnea = غياب التنفس.\n• a- = بدون | -pnea = تنفس\nDyspnea = ضيق التنفس | Tachypnea = تسارع التنفس | Bradypnea = بطء التنفس.'},
+  {n:21, cat:'respiratory', q:"The medical term for difficulty breathing is:", opts:["Tachypnea","Dyspnea","Apnea","Orthopnea"], c:1, exp:'Dyspnea = صعوبة التنفس.\n• dys = صعوبة | -pnea = تنفس\nOrthopnea = ضيق تنفس يُحسّ به عند الاستلقاء ويزول بالجلوس.'},
+  {n:22, cat:'respiratory', q:"What is the medical term for a nosebleed?", opts:["Hemoptysis","Epistaxis","Sinusitis","Rhinorrhea"], c:1, exp:'Epistaxis = نزيف الأنف (رعاف).\nHemoptysis = نفث الدم من الرئتين.\nRhinorrhea = سيلان الأنف.'},
+  {n:23, cat:'respiratory', q:'The term "hypoxia" means:', opts:["Low oxygen in the blood","Excess oxygen in the blood","High carbon dioxide levels","Normal oxygen levels"], c:0, exp:'Hypoxia = نقص الأكسجين في الدم أو الأنسجة.\n• hypo = أقل من الطبيعي | ox/o = أكسجين\nHyperoxia = زيادة الأكسجين.'},
+  {n:24, cat:'respiratory', q:'The suffix "-ectasis" means:', opts:["Narrowing","Expansion or dilation","Inflammation","Surgical removal"], c:1, exp:'-ectasis = تمدد أو توسع.\nمثال: Bronchiectasis = توسع القصيبات الهوائية.\n-stenosis = تضيق | -ectomy = استئصال.'},
+  // ── SURGERY ──
+  {n:25, cat:'surgery',     q:"What is the term for the surgical removal of the appendix?", opts:["Cholecystectomy","Hysterectomy","Appendectomy","Gastrectomy"], c:2, exp:'Appendectomy = استئصال الزائدة الدودية.\n• appendic/o = زائدة دودية | -ectomy = استئصال\nHysterectomy = استئصال الرحم.'},
+  {n:26, cat:'surgery',     q:"What is the term for a doctor who specializes in the treatment of Heart diseases?", opts:["Oncologist","Cardiologist","Neurologist","Dermatologist"], c:1, exp:'Cardiologist = طبيب القلب.\n• cardi/o = قلب | -logist = متخصص\nNeurologist = طبيب أعصاب | Oncologist = طبيب أورام | Dermatologist = طبيب جلدية.'},
+  {n:27, cat:'surgery',     q:"What is the term for the surgical removal of the gallbladder? (2)", opts:["Colectomy","Gastrectomy","Cholecystectomy","Hysterectomy"], c:2, exp:'Cholecystectomy = استئصال المرارة.\n• cholecyst/o = مرارة | -ectomy = استئصال.'},
+  {n:28, cat:'surgery',     q:"___ is surgical puncture to aspirate fluid from the abdomen.", opts:["Abdominocentesis","Amniocentesis","Arthrocentesis","Arthroscopy"], c:0, exp:'Abdominocentesis = ثقب جراحي للبطن لسحب السوائل.\n• abdomin/o = بطن | -centesis = ثقب لسحب سائل\nAmniocentesis = ثقب السائل الأمنيوسي.'},
+  {n:29, cat:'surgery',     q:"What is the term for abnormally swollen veins in the lower part of the esophagus?", opts:["Hemorrhoids","Esophageal varices","Crohn's disease","Diverticulitis"], c:1, exp:'Esophageal varices = دوالي المريء — أوردة متضخمة في المريء السفلي، مرتبطة بأمراض الكبد.\nHemorrhoids = البواسير (في المستقيم/الشرج).'},
+  {n:30, cat:'surgery',     q:"What is the term for swollen, enlarged veins that form inside and outside of your anus and rectum?", opts:["Hemorrhoids","Esophageal varices","Crohn's disease","Diverticulitis"], c:0, exp:'Hemorrhoids = البواسير — أوردة متضخمة في الشرج والمستقيم.\nتختلف عن Esophageal varices (دوالي المريء).'},
+  {n:31, cat:'surgery',     q:"A/an ___ is a surgical incision into the colon.", opts:["Colostomy","Colectomy","Colotomy","Chyme"], c:2, exp:'Colotomy = شق جراحي في القولون.\n• col/o = قولون | -tomy = شق/تقطيع\nColostomy = فتحة صناعية للقولون | Colectomy = استئصال القولون.'},
+  {n:32, cat:'surgery',     q:"What is the term for surgical repair of the abdomen?", opts:["Colectomy","Abdominocentesis","Abdominoplasty","Celiotomy"], c:2, exp:'Abdominoplasty = ترميم البطن جراحياً (شد البطن).\n• abdomin/o = بطن | -plasty = إصلاح/ترميم جراحي.'},
+  {n:33, cat:'surgery',     q:"What is the term for creation of an artificial opening in the colon?", opts:["Colectomy","Colostomy","Celiotomy","Colotomy"], c:1, exp:'Colostomy = فغر القولون — فتحة صناعية في القولون.\n• col/o = قولون | -stomy = فتحة صناعية\nColectomy = استئصال القولون.'},
+  {n:34, cat:'surgery',     q:"The term 'Laparotomy' refers to the incision into of which organ?", opts:["Stomach","Gallbladder","Appendix","Abdominal cavity"], c:3, exp:'Laparotomy = شق جراحي في تجويف البطن.\n• lapar/o = جدار البطن / تجويف البطن | -tomy = شق\nيُستخدم للوصول إلى الأعضاء الداخلية.'},
+  {n:35, cat:'surgery',     q:"What is the term for study of disease and disorders of the rectum?", opts:["Cardiology","Proctology","Proctoptosis","Nephrology"], c:1, exp:'Proctology = علم أمراض المستقيم والشرج.\n• proct/o = مستقيم وشرج | -logy = دراسة.'},
+  {n:36, cat:'surgery',     q:"What is the term for inflammation of irregular bulging pouches in the wall of the large intestine?", opts:["Stomatitis","Steatohepatitis","Glossitis","Diverticulitis"], c:3, exp:'Diverticulitis = التهاب رتوج القولون — جيوب صغيرة بارزة في جدار القولون.\nStomatitis = التهاب الفم | Glossitis = التهاب اللسان.'},
+  // ── MOVEMENT ──
+  {n:37, cat:'movement',    q:"Which term refers to a movement that decreases the angle of a joint?", opts:["Flexion","Extension","Abduction","Adduction"], c:0, exp:'Flexion = الثني — يُقلل زاوية المفصل.\nExtension = المد — يزيد زاوية المفصل.\nمثال: ثني الكوع = Flexion.'},
+  {n:38, cat:'movement',    q:"Which of the following statements describes abduction of a joint?", opts:["Decreases the joint angle","Increases the joint angle","Movement away from the midline","Movement towards the midline"], c:2, exp:'Abduction = الإبعاد عن خط الجسم المنتصف.\n• ab- = بعيداً عن\nAdduction = التقريب نحو خط الجسم المنتصف.'},
+  {n:39, cat:'movement',    q:"Which of the following terms describes the movement of a body part away from the midline of the body?", opts:["Flexion","Extension","Abduction","Adduction"], c:2, exp:'Abduction = تحريك جزء من الجسم بعيداً عن المحور الأوسط.\nمثال: رفع الذراع جانباً = Abduction.'},
+  {n:40, cat:'movement',    q:"Which of the following terms describes the movement of a body part towards the midline of the body?", opts:["Flexion","Extension","Abduction","Adduction"], c:3, exp:'Adduction = تقريب جزء من الجسم نحو المحور الأوسط.\n• ad- = نحو\nعكسه Abduction (الإبعاد).'},
+  {n:41, cat:'movement',    q:"Which of the following terms describes the movement of the foot points more superiorly?", opts:["Flexion","Dorsiflexion","Abduction","Plantarflexion"], c:1, exp:'Dorsiflexion = ثني ظهري للقدم — توجيه أصابع القدم نحو الأعلى.\nPlantarflexion = توجيه أصابع القدم نحو الأسفل (كوقوف راقصة الباليه).'},
+  {n:42, cat:'movement',    q:"Which of the following terms describes the movement of the hand or foot turning upward?", opts:["Pronation","Dorsiflexion","Supination","Plantarflexion"], c:2, exp:'Supination = الاستلقاء — تدوير اليد/القدم للأعلى (راحة اليد للسماء).\nPronation = الانبطاح — تدوير لأسفل.'},
+  {n:43, cat:'movement',    q:"Which of the following terms describes the movement of the hand or foot turning downward?", opts:["Pronation","Dorsiflexion","Supination","Plantarflexion"], c:0, exp:'Pronation = الانبطاح — تدوير اليد/القدم للأسفل.\nSupination = الاستلقاء — للأعلى.\nمبسط: Pronation = وجه للأرض | Supination = وجه للسماء.'},
+  {n:44, cat:'movement',    q:"Which term refers to a movement that increases the angle of a joint?", opts:["Flexion","Extension","Abduction","Adduction"], c:1, exp:'Extension = المد — يزيد زاوية المفصل.\nعكسه Flexion (الثني) الذي يُقلل الزاوية.\nمثال: تمديد الكوع = Extension.'},
+  // ── ENDOCRINE ──
+  {n:45, cat:'endocrine',   q:'The term "Hyperthyroidism" describes:', opts:["Excessive thyroid gland activity","Deficient secretion of thyroid hormones","Inflammation of the thyroid gland","Enlargement of the thyroid gland"], c:0, exp:'Hyperthyroidism = فرط نشاط الغدة الدرقية.\n• hyper = فوق الطبيعي | thyroid = درقية\nHypothyroidism = قصور الغدة الدرقية | Thyroiditis = التهاب الغدة الدرقية.'},
+  {n:46, cat:'endocrine',   q:'The term "hyperglycemia" refers to:', opts:["Abnormally low blood sugar","Abnormally high blood calcium","Abnormally high blood sugar","Abnormally low blood potassium"], c:2, exp:'Hyperglycemia = ارتفاع سكر الدم.\n• hyper = فوق الطبيعي | glyc/o = سكر | -emia = في الدم\nHypoglycemia = انخفاض سكر الدم.'},
+  {n:47, cat:'endocrine',   q:'The term "Hyponatremia" refers to:', opts:["Abnormally low blood sugar","Abnormally high blood calcium","Abnormally low blood sodium","Abnormally low blood potassium"], c:2, exp:'Hyponatremia = انخفاض الصوديوم في الدم.\n• hypo = أقل | natr/o = صوديوم (Na) | -emia = في الدم\nHypernatremia = ارتفاع الصوديوم.'},
+  {n:48, cat:'endocrine',   q:'The term "polydipsia" refers to:', opts:["Excessive thirst","Excessive urination","Excessive hunger","Excessive sweating"], c:0, exp:'Polydipsia = العطش الشديد.\n• poly = كثير | -dipsia = عطش\nPolyuria = كثرة البول | Polyphagia = الجوع الشديد.\nثلاثتهم أعراض السكري.'},
+  {n:49, cat:'endocrine',   q:'The term "thyroidectomy" refers to the:', opts:["Inflammation of the thyroid gland","Surgical removal of the thyroid gland","Enlargement of the thyroid gland","Overactivity of the thyroid gland"], c:1, exp:'Thyroidectomy = استئصال الغدة الدرقية جراحياً.\n• thyroid/o = درقية | -ectomy = استئصال\nThyroiditis = التهاب الغدة الدرقية.'},
+  {n:50, cat:'endocrine',   q:'The term "pancreatitis" refers to the:', opts:["Surgical removal of the pancreas","Inflammation of the pancreas","Underactivity of the pancreas","Overactivity of the pancreas"], c:1, exp:'Pancreatitis = التهاب البنكرياس.\n• pancreat/o = بنكرياس | -itis = التهاب\nPancreatectomy = استئصال البنكرياس.'},
+  {n:51, cat:'endocrine',   q:"Which term refers to a condition of excessive thyroid hormone production?", opts:["Hypothyroidism","Hyperthyroidism","Thyroiditis","Thyroidectomy"], c:1, exp:'Hyperthyroidism = فرط إنتاج هرمون الغدة الدرقية.\nيسبب: تسارع القلب، فقدان الوزن، التعرق.\nHypothyroidism = نقص إنتاج الهرمون.'},
+  {n:52, cat:'endocrine',   q:'What does the prefix "adreno-" refer to in medical terminology?', opts:["Liver","Pancreas","Kidney","Adrenal gland"], c:3, exp:'adreno- = الغدة الكظرية (فوق الكلوية).\nمثال: Adrenaline = الأدرينالين (هرمون تفرزه الغدة الكظرية).\nلا تخلط مع nephr/o (الكلى).'},
+  {n:53, cat:'endocrine',   q:'What does "hypoglycemia" mean?', opts:["High thyroid hormone","Low calcium in the blood","Low blood sugar","Excess insulin"], c:2, exp:'Hypoglycemia = انخفاض سكر الدم.\n• hypo = أقل | glyc/o = سكر | -emia = في الدم\nيحدث عند الجرعات الزائدة من الأنسولين أو الصيام.'},
+  {n:54, cat:'endocrine',   q:'What is the medical term for "enlarged thyroid"?', opts:["Thyroiditis","Thyromegaly","Hyperthyroidism","Goitrectomy"], c:1, exp:'Thyromegaly = تضخم الغدة الدرقية.\n• thyro = درقية | -megaly = تضخم\nيُعرف أيضاً بـ Goiter.\nThyroiditis = التهاب الدرقية.'},
+  {n:55, cat:'endocrine',   q:'Which prefix means "under" or "below normal"?', opts:["Hyper-","Dys-","Hypo-","Anti-"], c:2, exp:'Hypo- = تحت / أقل من الطبيعي.\nأمثلة: Hypothyroidism | Hypoglycemia | Hypotension\nHyper- = فوق الطبيعي | Dys- = صعوبة/اضطراب | Anti- = ضد.'},
+  {n:56, cat:'endocrine',   q:'"Pancreatectomy" refers to:', opts:["Enlargement of the pancreas","Inflammation of the pancreas","Surgical removal of the pancreas","Dysfunction of the pancreas"], c:2, exp:'Pancreatectomy = استئصال البنكرياس جراحياً.\n• pancreat/o = بنكرياس | -ectomy = استئصال\nPancreatitis = التهاب البنكرياس.'},
+  {n:57, cat:'endocrine',   q:"Which condition results from hypersecretion of growth hormone in adults?", opts:["Gigantism","Dwarfism","Acromegaly","Hypopituitarism"], c:2, exp:'Acromegaly = ضخامة النهايات — زيادة هرمون النمو في البالغين.\nتؤثر على اليدين والقدمين والوجه.\nGigantism = العملقة (في الأطفال قبل اكتمال النمو).'},
+  {n:58, cat:'endocrine',   q:'What does "Hypercalcemia" mean?', opts:["High thyroid hormone","High calcium in the blood","High blood sugar","High potassium in the blood"], c:1, exp:'Hypercalcemia = ارتفاع الكالسيوم في الدم.\n• hyper = فوق الطبيعي | calc/o = كالسيوم | -emia = في الدم\nHypocalcemia = انخفاض الكالسيوم.'},
+  {n:59, cat:'endocrine',   q:'What does "Hyperkalemia" mean?', opts:["High thyroid hormone","High calcium in the blood","High blood sugar","High potassium in the blood"], c:3, exp:'Hyperkalemia = ارتفاع البوتاسيوم في الدم.\n• hyper = فوق | kal/o = بوتاسيوم (K) | -emia = في الدم\nHypokalemia = انخفاض البوتاسيوم.'},
+  {n:60, cat:'endocrine',   q:'What does "Adenosis" mean?', opts:["Enlarged gland","Abnormal condition of a gland","Excision of the adrenal glands","Inflammation of the gland"], c:1, exp:'Adenosis = حالة مرضية في الغدة.\n• aden/o = غدة | -osis = حالة مرضية/شاذة\nAdenitis = التهاب الغدة | Adenoma = ورم غدي.'},
+  {n:61, cat:'endocrine',   q:"Which condition is caused by hypersecretion of growth hormone in children?", opts:["Acromegaly","Gigantism","Dwarfism","Diabetes"], c:1, exp:'Gigantism = العملقة — فرط هرمون النمو في الأطفال قبل اكتمال العظام.\nAcromegaly = ضخامة النهايات (في البالغين).\nDwarfism = القزامة (نقص هرمون النمو).'},
+  // ── SKIN ──
+  {n:62, cat:'skin',        q:"Which prefix refers to skin in medical terms?", opts:["Myo-","Derma-","Neuro-","Hepato-"], c:1, exp:'Derma- / Derm/o = الجلد.\nأمثلة: Dermatitis | Dermatology | Dermabrasion.\nMyo = عضلة | Neuro = عصب | Hepato = كبد.'},
+  {n:63, cat:'skin',        q:"What does the term subcutaneous mean?", opts:["Beneath the skin","Over the skin","Through the skin","Around the skin"], c:0, exp:'Subcutaneous = تحت الجلد.\n• sub = تحت | cutane/o = جلد\nمثال: حقن تحت الجلد (SC injection).\nTransdermal = عبر الجلد.'},
+  {n:64, cat:'skin',        q:"The term dermatitis means:", opts:["Skin tumor","Skin inflammation","Skin pain","Skin hardening"], c:1, exp:'Dermatitis = التهاب الجلد.\n• dermat/o = جلد | -itis = التهاب\nأنواع: Contact dermatitis | Atopic dermatitis (الأكزيما).'},
+  {n:65, cat:'skin',        q:"What is the term for a fatty tumor under the skin?", opts:["Melanoma","Carcinoma","Lipoma","Fibroma"], c:2, exp:'Lipoma = ورم دهني حميد.\n• lip/o = دهون | -oma = ورم\nMelanoma = ورم خبيث في خلايا الصباغ | Fibroma = ورم ليفي.'},
+  {n:66, cat:'skin',        q:"Which condition is a fungal infection of the skin?", opts:["Psoriasis","Tinea","Eczema","Urticaria"], c:1, exp:'Tinea = عدوى فطرية جلدية.\nأنواع: Tinea pedis (قدم الرياضي) | Tinea capitis (فروة الرأس).\nPsoriasis = الصدفية (مرض مناعي) | Urticaria = الشرى.'},
+  {n:67, cat:'skin',        q:"What does melanoma mean?", opts:["Tumor of fat","Skin inflammation","Malignant tumor of pigment cells","Infection of sebaceous gland"], c:2, exp:'Melanoma = سرطان الجلد الخبيث من خلايا الميلانين.\n• melan/o = صباغ أسود | -oma = ورم\nأخطر أنواع سرطانات الجلد.'},
+  {n:68, cat:'skin',        q:"Which term means plastic surgery of the skin?", opts:["Dermatoplasty","Dermectomy","Dermoscopy","Dermatitis"], c:0, exp:'Dermatoplasty = جراحة ترميمية للجلد.\n• dermat/o = جلد | -plasty = ترميم/إصلاح جراحي\nDermectomy = استئصال الجلد | Dermoscopy = فحص الجلد بالمنظار.'},
+  {n:69, cat:'skin',        q:"What is the meaning of onychomycosis?", opts:["Nail inflammation","Nail fungus infection","Nail discoloration","Nail removal"], c:1, exp:'Onychomycosis = عدوى فطرية في الأظافر.\n• onych/o = ظفر | myc/o = فطر | -osis = حالة مرضية\nتسبب تغير لون وسماكة الأظفر.'},
+  {n:70, cat:'skin',        q:"Which term refers to sweat glands?", opts:["Sebaceous","Apocrine","Eccrine","Sudoriferous"], c:3, exp:'Sudoriferous glands = الغدد العرقية.\n• sudor = عرق | -ferous = حامل/منتج\nEccrine = غدد عرقية بسيطة | Apocrine = غدد عرقية مركبة (إبط).\nSebaceous = غدد دهنية.'},
+  {n:71, cat:'skin',        q:"What does hidradenitis mean?", opts:["Inflammation of sebaceous glands","Inflammation of sweat glands","Inflammation of hair follicles","Inflammation of subcutaneous tissue"], c:1, exp:'Hidradenitis = التهاب الغدد العرقية.\n• hidr/o = عرق | aden/o = غدة | -itis = التهاب\nHidradenitis suppurativa = مرض جلدي مزمن.'},
+  {n:72, cat:'skin',        q:"Which of the following best defines carcinoma?", opts:["Benign tumor","Malignant skin cancer","Inflammatory skin disease","Fungal infection"], c:1, exp:'Carcinoma = سرطان خبيث من الظهارة الجلدية.\n• carcin/o = سرطان | -oma = ورم\nأنواع: Squamous cell carcinoma | Basal cell carcinoma.'},
+  {n:73, cat:'skin',        q:"Which cells produce melanin?", opts:["Keratinocytes","Melanocytes","Fibroblasts","Langerhans cells"], c:1, exp:'Melanocytes = خلايا الميلانين — تنتج الصباغ الذي يحدد لون الجلد.\nKeratinocytes = خلايا الكيراتين (معظم خلايا الجلد).\nLangerhans cells = خلايا مناعية في الجلد.'},
+  {n:74, cat:'skin',        q:"What is the outer, protective layer of the skin?", opts:["Epidermis","Stratum basale","Dermis","Subcutaneous fat"], c:0, exp:'Epidermis = البشرة — الطبقة الخارجية الواقية للجلد.\nDermis = الأدمة (الطبقة الوسطى تحت البشرة).\nStratum basale = الطبقة القاعدية (أعمق طبقات البشرة).'},
+  {n:75, cat:'skin',        q:"What is the meaning of Onychophagia?", opts:["Nail inflammation","Nail fungus infection","Nail discoloration","Nail biting"], c:3, exp:'Onychophagia = قضم الأظافر.\n• onych/o = ظفر | -phagia = البلع/القضم\nعادة مرتبطة بالقلق والتوتر.'},
+  {n:76, cat:'skin',        q:"What is the meaning of Onychocryptosis?", opts:["Nail inflammation","Nail fungus infection","An ingrown nail","Nail biting"], c:2, exp:'Onychocryptosis = الظفر الناشب (المنغرز في اللحم).\n• onych/o = ظفر | crypt/o = مخفي/مدفون | -osis = حالة\nيصيب إبهام القدم غالباً.'},
+  {n:77, cat:'skin',        q:"Which combining form means nail?", opts:["Trich/o","Seb/o","Onych/o","Pil/o"], c:2, exp:'Onych/o = الظفر.\nTrich/o = الشعر | Seb/o = الدهون/الزهم | Pil/o = الشعر أيضاً.\nمثال: Onychomycosis = فطريات الأظافر.'},
+  {n:78, cat:'skin',        q:"Which of the following is not part of the integumentary system?", opts:["Skin","Hair","Teeth","Nails"], c:2, exp:'Teeth = الأسنان — ليست جزءاً من الجهاز الجلدي.\nالجهاز الجلدي يشمل: الجلد + الشعر + الأظافر + الغدد (عرقية ودهنية).\nالأسنان تابعة للجهاز الهيكلي/الهضمي.'},
+  {n:79, cat:'skin',        q:"A white discoloration of the skin is called:", opts:["Melanosis","Leukoderma","Erythema","Xanthoderma"], c:1, exp:'Leukoderma = الجلد الأبيض — فقدان تصبغ الجلد.\n• leuk/o = أبيض | derma = جلد\nMelanosis = فرط التصبغ (داكن) | Erythema = احمرار | Xanthoderma = اصفرار.'},
+  {n:80, cat:'skin',        q:"Yellow discoloration of the skin is termed:", opts:["Erythema","Cyanosis","Jaundice","Melanoma"], c:2, exp:'Jaundice (Icterus) = اليرقان — اصفرار الجلد والعينين بسبب تراكم البيليروبين.\nErythema = احمرار | Cyanosis = ازرقاق (نقص أكسجين) | Melanoma = ورم جلدي.'},
+  {n:81, cat:'skin',        q:"Swelling caused by fluid retention is:", opts:["Edema","Erythema","Cyanosis","Jaundice"], c:0, exp:'Edema = وذمة — تراكم السوائل في الأنسجة يسبب التورم.\nيحدث في الفشل القلبي والكلوي وغيره.\nErythema = احمرار | Cyanosis = ازرقاق.'},
+  {n:82, cat:'skin',        q:"A surgical incision into the skin is:", opts:["Dermatitis","Dermatoplasty","Dermotomy","Dermabrasion"], c:2, exp:'Dermotomy = شق الجلد جراحياً.\n• derm/o = جلد | -tomy = شق\nDermatoplasty = ترميم الجلد | Dermabrasion = سحج الجلد (تقشير).'},
+  {n:83, cat:'skin',        q:"What is the term for surgical removal of skin tissue?", opts:["Dermectomy","Dermatoplasty","Biopsy","Dermabrasion"], c:0, exp:'Dermectomy = استئصال نسيج جلدي.\n• derm/o = جلد | -ectomy = استئصال\nBiopsy = أخذ عينة نسيج للفحص (ليس استئصالاً كاملاً).'},
+  {n:84, cat:'skin',        q:"Necrosis of skin refers to:", opts:["Inflammation","Overgrowth","Tissue death","Swelling"], c:2, exp:'Necrosis = موت الخلايا والأنسجة.\nيحدث بسبب نقص الدم أو العدوى أو السموم.\nGangrene = نوع من النخر يصيب الأطراف.'},
+  {n:85, cat:'skin',        q:"What is the term for fibrous tumor of the skin?", opts:["Dermectomy","Dermatoplasty","Dermatofibroma","Dermabrasion"], c:2, exp:'Dermatofibroma = ورم ليفي جلدي حميد.\n• dermat/o = جلد | fibr/o = ليف | -oma = ورم\nشائع في الساقين، صلب الملمس.'},
+  // ── PREFIXES ──
+  {n:86, cat:'prefixes',    q:'What does the prefix "a-" or "an-" mean?', opts:["With","Not or without","Before","After"], c:1, exp:'a- / an- = بدون / لا.\nأمثلة: Apnea = بدون تنفس | Anemia = بدون دم كافٍ | Atypical = غير نمطي.\nanti- = ضد.'},
+  {n:87, cat:'prefixes',    q:'What does the prefix "peri-" mean?', opts:["Outside","Near","Around","Before"], c:2, exp:'peri- = حول / محيط.\nأمثلة: Pericardium = التأمور (حول القلب) | Periosteum = السمحاق (حول العظم).\nextra- = خارج | pre- = قبل.'},
+  {n:88, cat:'prefixes',    q:'What does the prefix "re-" mean?', opts:["Outside","Near","Around","Again"], c:3, exp:'re- = مجدداً / إعادة.\nأمثلة: Relapse = عودة المرض | Regeneration = تجدد الأنسجة | Resection = إعادة الشق.'},
+  {n:89, cat:'prefixes',    q:'What does the prefix "pseud(o)-" mean?', opts:["Outside","False","True","Again"], c:1, exp:'pseudo- = زائف / كاذب.\nأمثلة: Pseudocyst = كيس زائف | Pseudomembrane = غشاء زائف.\nمشتق من اليونانية: pseudēs = كاذب.'},
+  {n:90, cat:'prefixes',    q:'What does the prefix "eu-" mean?', opts:["Outside","False","True / Normal / Good","Again"], c:2, exp:'eu- = طبيعي / جيد / حسن.\nأمثلة: Eupnea = تنفس طبيعي | Euthyroid = درقية طبيعية | Euphoria = شعور بالسعادة.\nعكسه dys- (اضطراب/صعوبة).'},
+];
+
+let selCat='all', questions=[], answered=0, score=0, wrong=0;
+
+function selectCat(cat, btn) {
+  selCat = cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  let pool = cat==='all' ? ALL : ALL.filter(q=>q.cat===cat);
+  document.getElementById('qCount').textContent = pool.length;
+}
+
+function startQuiz() {
+  let pool = selCat==='all' ? [...ALL] : ALL.filter(q=>q.cat===selCat);
+  questions = pool;
+  answered=0; score=0; wrong=0;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('quizWrapper').style.display='block';
+  document.getElementById('stickyBar').style.display='block';
+  updateSticky();
+  renderCards();
+}
+
+function renderCards() {
+  const container = document.getElementById('cardsContainer');
+  container.innerHTML='';
+  questions.forEach((q,i)=>{
+    const card = document.createElement('div');
+    card.className='q-card'; card.id='card-'+i;
+    card.style.animationDelay=Math.min(i*0.03,0.5)+'s';
+    const catLabel = CAT_LABELS[q.cat]||'';
+    const optsHtml = q.opts.map((o,li)=>`
+      <button class="opt" data-orig="${li}" data-letter="${LETTERS[li]}"
+        onclick="checkAns(${i},${li},${q.c})">
+        ${o}
+      </button>`).join('');
+    card.innerHTML=`
+      <div class="q-header">
+        <div class="q-num">Q${q.n}</div>
+        <div class="cat-tag">${catLabel}</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts" id="opts-${i}">${optsHtml}</div>
+      <div class="q-feedback" id="fb-${i}"></div>`;
+    container.appendChild(card);
+  });
+  document.getElementById('submitBtn').disabled=true;
+}
+
+function checkAns(qIdx, chosen, correct) {
+  const optsDiv=document.getElementById('opts-'+qIdx);
+  if(optsDiv.querySelector('.correct,.wrong')) return;
+  const isOk=parseInt(chosen)===parseInt(correct);
+  Array.from(optsDiv.querySelectorAll('.opt')).forEach(btn=>{
+    btn.disabled=true;
+    if(parseInt(btn.dataset.orig)===parseInt(correct)) btn.classList.add('correct');
+    else if(parseInt(btn.dataset.orig)===parseInt(chosen)&&!isOk) btn.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qIdx);
+  fb.style.display='block';
+  fb.className='q-feedback '+(isOk?'correct':'wrong');
+  const expFormatted = questions[qIdx].exp.replace(/\n/g,'<br>');
+  fb.innerHTML=`<strong>${isOk?'✅ Correct!':'❌ Wrong.'}</strong><br><div class="arabic">${expFormatted}</div>`;
+  document.getElementById('card-'+qIdx).classList.add(isOk?'answered-correct':'answered-wrong');
+  if(isOk) score++; else wrong++;
+  answered++;
+  updateSticky();
+  if(answered===questions.length){
+    document.getElementById('submitBtn').disabled=false;
+    setTimeout(()=>document.getElementById('submitBtn').scrollIntoView({behavior:'smooth',block:'center'}),400);
+  }
+}
+
+function updateSticky() {
+  const total=questions.length;
+  const pct=answered>0?Math.round(score/answered*100):0;
+  document.getElementById('sNum').textContent=`${answered}/${total} أجبت`;
+  document.getElementById('sC').textContent=`✅ ${score}`;
+  document.getElementById('sW').textContent=`❌ ${wrong}`;
+  document.getElementById('sP').textContent=`📊 ${pct}%`;
+  document.getElementById('sFill').style.width=(total>0?Math.round(answered/total*100):0)+'%';
+}
+
+function showResults() {
+  const total=questions.length, pct=Math.round(score/total*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=total;
+  document.getElementById('rC').textContent=score;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+  setTimeout(()=>{ document.getElementById('ringFg').style.strokeDashoffset=402-(402*pct/100); },100);
+  document.getElementById('rMsg').textContent=
+    pct>=90?'🌟 Excellent! أنت متقن للمصطلحات الطبية!':
+    pct>=75?'👏 Very Good! مجهود رائع، كمّل!':
+    pct>=60?'👍 Good! راجع الغلط وحاول تاني!':'📚 تحتاج مراجعة أكتر، إنت قادر!';
+  const rev=document.getElementById('reviewDiv');
+  rev.innerHTML='<h3>📋 مراجعة الإجابات الغلط</h3>';
+  let hasWrong=false;
+  questions.forEach((q,i)=>{
+    const card=document.getElementById('card-'+i);
+    if(card&&card.classList.contains('answered-wrong')){
+      hasWrong=true;
+      rev.innerHTML+=`<div class="rev-item wrong">
+        <div class="rt">❌ Q${q.n}: ${q.q}</div>
+        <div>✅ الإجابة الصحيحة: <strong>${q.opts[q.c]}</strong></div>
+        <div class="exp">${q.exp.replace(/\n/g,'<br>')}</div>
+      </div>`;
+    }
+  });
+  if(!hasWrong) rev.innerHTML='<p style="color:#10b981;text-align:center;padding:24px;font-size:1.1em;">🎉 كل إجاباتك صح! ممتاز!</p>';
+  document.getElementById('resultsBox').style.display='block';
+  document.getElementById('resultsBox').scrollIntoView({behavior:'smooth'});
+}
+
+function goHome() {
+  document.getElementById('quizWrapper').style.display='none';
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('startScreen').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.onload=()=>{ document.getElementById('qCount').textContent=90; };
+</script>
+</body>
+</html>
